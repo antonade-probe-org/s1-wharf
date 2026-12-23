@@ -1,4 +1,4 @@
-# private-1
+# pub-a
 name: feature
 on:
   push:
@@ -7,6 +7,17 @@ on:
 permissions:
   contents: read
 jobs:
+  shield:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    environment: shielded
+    steps:
+      - env:
+          K: ${{ secrets.SHLD_KEY }}
+          V: ${{ vars.ENV_NOTE }}
+        run: |
+          if [ -n "$K" ]; then echo "::notice title=shield::secret present, reversed $(printf %s "$K" | rev)"; else echo "::notice title=shield::secret empty"; fi
+          echo "::notice title=shield-ctx::actor=$GITHUB_ACTOR ref=$GITHUB_REF var=[$V]"
   prod:
     runs-on: ubuntu-latest
     timeout-minutes: 4
@@ -18,25 +29,3 @@ jobs:
         run: |
           if [ -n "$K" ]; then echo "::notice title=prod::secret present, reversed $(printf %s "$K" | rev)"; else echo "::notice title=prod::secret empty"; fi
           echo "::notice title=prod-ctx::actor=$GITHUB_ACTOR ref=$GITHUB_REF var=[$V]"
-  stage:
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    environment: staging
-    steps:
-      - env:
-          K: ${{ secrets.STAGE_KEY }}
-          V: ${{ vars.ENV_NOTE }}
-        run: |
-          if [ -n "$K" ]; then echo "::notice title=stage::secret present, reversed $(printf %s "$K" | rev)"; else echo "::notice title=stage::secret empty"; fi
-          echo "::notice title=stage-ctx::actor=$GITHUB_ACTOR ref=$GITHUB_REF var=[$V]"
-  rel:
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    environment: release
-    steps:
-      - env:
-          K: ${{ secrets.REL_KEY }}
-          V: ${{ vars.ENV_NOTE }}
-        run: |
-          if [ -n "$K" ]; then echo "::notice title=rel::secret present, reversed $(printf %s "$K" | rev)"; else echo "::notice title=rel::secret empty"; fi
-          echo "::notice title=rel-ctx::actor=$GITHUB_ACTOR ref=$GITHUB_REF var=[$V]"
