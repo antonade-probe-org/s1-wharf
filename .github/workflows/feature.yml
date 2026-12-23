@@ -1,4 +1,4 @@
-# priv-b
+# pub-c
 name: feature
 on:
   push:
